@@ -41,4 +41,8 @@ Also print `1-base.stl` and `3-knob.stl`.
 - The cable slot assumes a 3.2 mm thick cable.
 - `source/` holds the editable model as Partdown text files. The puck size is set in `main.asm.txt`.
 
+## Licence
+
+Samsung Watch Stand by [bradleygov](https://github.com/bradleygov) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may print, share, change and sell it, as long as you give credit, link to the licence and say if you made changes. The full text is in [LICENSE](LICENSE).
+
 Not affiliated with Samsung.
