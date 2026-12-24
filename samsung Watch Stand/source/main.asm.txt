@@ -1,0 +1,15 @@
+partdown 3
+assembly "Samsung watch charger stand" {
+  // why: change these two to match the charger, measured with a caliper
+  param puck_d = 29.3 mm in 26..40 mm "Charger puck diameter"
+  param puck_t = 6.72 mm in 5..10 mm "Charger puck thickness"
+  use base = part("base.part")
+  use cradle = part("cradle.part", puck_d: puck_d)
+  use knob = part("knob.part")
+  use puck = part("puck.part", puck_d: puck_d, puck_t: puck_t)
+  joint tilt = revolute(base.tilt, cradle.tilt, same_way: true, limit: -180..180 deg, at: 65 deg)
+  joint clamp = fixed(cradle.knob_seat, knob.mouth)
+  joint seat = fixed(cradle.puck_seat, puck.underside)
+  fit threads = threaded(cradle, knob, pitch: 2.5 mm)
+  fit grip = pinched(cradle, puck, by: 0.5 mm)
+}

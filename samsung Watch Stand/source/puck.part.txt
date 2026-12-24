@@ -1,0 +1,15 @@
+partdown 3
+part "Samsung charger puck" {
+  material "PC" (density: 1200 kg/m3)
+  color "#2b2d30"
+  bought
+  // rough: plain disc from the published size; edge rounding, dish and cable exit are not published
+  param puck_d = 29.3 mm in 26..40 mm "Puck diameter"
+  param puck_t = 6.72 mm in 5..10 mm "Puck thickness"
+  sketch plan on xy { outline = circle(d: puck_d) }
+  disc = extrude(plan, puck_t)
+  rim = fillet(edges(disc.top) + edges(disc.bottom), 0.6 mm)
+  sketch dish_plan on xz { half = path([0, puck_t - 1.2 mm], arc([11.5 mm, puck_t + 0.01 mm], radius: 56 mm, way: ccw), line([0, puck_t + 0.01 mm])) }
+  dish = cut(dish_plan, axis: y)
+  frame underside = place(disc.bottom, at: [0, 0])
+}

@@ -1,0 +1,32 @@
+partdown 3
+part "Clamp knob" {
+  material "PETG"
+  color "#e9e9e6"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PLA"
+
+  param knob_d = 19 mm in 17..24 mm "Knob diameter"
+  param shaft_d = 10 mm in 10..12 mm "Tilt shaft"
+  param thread_gap = 0.45 mm in 0.2..0.7 mm "Thread gap each side"
+  let height = 12 mm
+
+  // Ribbed grip
+  sketch grip_plan on xy {
+    disc = circle(d: knob_d)
+    flutes = spin(circle(d: 2.2 mm, center: [knob_d / 2 + 0.3 mm, 0]), count: 18)
+    outline = disc - flutes
+  }
+  grip = extrude(grip_plan, height)
+  face_edge = chamfer(edges(grip.bottom), 0.8 mm)
+
+  // Threaded hole, deep enough that the shaft never reaches its floor
+  let major = shaft_d + 2 * thread_gap
+  bore = hole(grip.top, at: [0, 0], d: major - 2 * 1.35 mm, depth: 10.4 mm)
+  lead_in = chamfer(edges(bore.wall, grip.top), 1.6 mm)
+  turns = thread(bore.wall, pitch: 2.5 mm, from: grip.top)
+
+  frame print_bed = place(grip.bottom, at: [0, 0])
+  // why: this turn lines the two threads up where the knob meets the upright
+  param phase = 285 deg in 0..360 deg "Thread start angle"
+  frame mouth = place(grip.top, at: [0, 0], x: [cos(phase), sin(phase), 0])
+}

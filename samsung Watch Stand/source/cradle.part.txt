@@ -1,0 +1,76 @@
+partdown 3
+part "Cradle and arm" {
+  material "PETG"
+  color "#e9e9e6"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PLA"
+
+  // why: 29.3 mm is Samsung's size for the EP-OR900 and EP-OL300 pucks; the older EP-OR825 is 33.75 mm
+  param puck_d = 29.3 mm in 26..40 mm "Charger puck diameter"
+  param claw_h = 5.2 mm in 3..7 mm "Claw height, below the puck's face"
+  param squeeze = 0.5 mm in 0..0.8 mm "Spring claw squeeze"
+  param beam_t = 2.4 mm in 1.8..3.2 mm "Spring thickness"
+  param shaft_d = 10 mm in 10..12 mm "Tilt shaft"
+  let seat = 10 mm
+  let axis_z = 4.2 mm
+  let shoulder = 29 mm
+  let head_t = 11 mm
+  let shaft_len = head_t + 7.5 mm
+  let r_in = puck_d / 2 + 0.1 mm
+  let r_out = r_in + 6.25 mm
+  let r_beam = r_out - beam_t
+  let p = formula(r, a, is: [r * cos(a), r * sin(a)])
+  let sector = formula(ri, ro, a, b, is: path(p(ri, a), line(p(ro, a)), arc(p(ro, b), through: p(ro, (a + b) / 2)), line(p(ri, b)), arc(p(ri, a), through: p(ri, (a + b) / 2))))
+
+  // Round plate with the arm on its side
+  sketch plate_plan on xy {
+    disc = circle(r: r_out)
+    arm = rect(shoulder, 17 mm, center: [shoulder / 2, 0])
+    outline = disc + arm
+  }
+  plate = extrude(plate_plan, seat)
+  neck = fillet(edges(plate.sides, vertical, concave), 3 mm)
+  arm_top = fillet(edges(near: [shoulder - 1 mm, 8.5 mm, seat]) + edges(near: [shoulder - 1 mm, -8.5 mm, seat]), 1.5 mm)
+  back_edge = chamfer(edges(plate.bottom, plate.sides), 1.2 mm)
+
+  // Two fixed claws on the arm side, with a gap between them for the cable
+  sketch fixed_plan on xy(seat - 1 mm) {
+    claw = round(sector(r_in, r_out - 0.01 mm, 33 deg, 67 deg), 1 mm)
+    outline = claw + mirror(claw, across: x)
+  }
+  fixed_claws = extrude(fixed_plan, claw_h + 1 mm)
+
+  // Slots free two curved springs that bend in the strong direction of the print
+  sketch slot_plan on xy {
+    beam_gap = sector(r_beam - 1 mm, r_beam, 72 deg, 114 deg)
+    pocket = sector(r_in - squeeze - 1.1 mm, r_beam, 109 deg, 150 deg)
+    tip_gap = sector(r_beam - 0.5 mm, r_out + 2 mm, 146.5 deg, 150 deg)
+    claw_foot = sector(r_in - squeeze, r_out + 3 mm, 113 deg, 146.5 deg)
+    upper = beam_gap + pocket + tip_gap - claw_foot
+    outline = upper + mirror(upper, across: x)
+  }
+  slots = cut(slot_plan)
+
+  // Two spring claws press the puck against the fixed ones
+  sketch spring_plan on xy(seat - 1 mm) {
+    claw = round(sector(r_in - squeeze, r_out - 0.01 mm, 113 deg, 146.5 deg), 1 mm)
+    outline = claw + mirror(claw, across: x)
+  }
+  spring_claws = extrude(spring_plan, claw_h + 1 mm)
+  claw_tops = fillet(edges(fixed_claws.top + spring_claws.top), 1 mm)
+
+  // Finger hole to push the puck out from behind
+  push_hole = hole(plate.bottom, at: [0, 0], d: 12 mm)
+
+  // Tilt shaft, printed lying down so that it pulls along the layers
+  sketch shaft_plan on yz(shoulder - 1 mm) { rod = circle(d: shaft_d, center: [0, axis_z]) }
+  shaft = extrude(shaft_plan, shaft_len + 1 mm)
+  shaft_tip = chamfer(edges(shaft.end), 1.2 mm)
+  turns = thread(shaft.sides, pitch: 2.5 mm, length: 11 mm, from: shaft.end)
+  bed_flat = cut(below: xy(0 mm))
+
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1])
+  frame tilt = place(origin: [shoulder, 0, axis_z], z: [1, 0, 0], x: [0, 0, 1])
+  frame knob_seat = place(origin: [shoulder + head_t, 0, axis_z], z: [1, 0, 0], x: [0, 0, 1])
+  frame puck_seat = place(origin: [0, 0, seat], z: [0, 0, 1], x: [1, 0, 0])
+}
